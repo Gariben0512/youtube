@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Play</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #000;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    #player-wrap { position: fixed; inset: 0; background: #000; }
+    iframe { width: 100%; height: 100%; border: none; display: block; }
+    #overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.88);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 24px; cursor: pointer; z-index: 10;
+      transition: opacity 0.4s ease;
+    }
+    #overlay.hidden { opacity: 0; pointer-events: none; }
+    .play-btn {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      border: 2px solid rgba(255,255,255,0.35);
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s, transform 0.2s;
+    }
+    #overlay:hover .play-btn { background: rgba(255,255,255,0.22); transform: scale(1.07); }
+    .play-btn svg { width: 32px; height: 32px; fill: #fff; margin-left: 5px; }
+    .hint { color: rgba(255,255,255,0.6); font-size: 14px; letter-spacing: 0.04em; }
+  </style>
+</head>
+<body>
+
+<div id="player-wrap">
+  <!--
+    关键修复（来自YouTube最新embed规范）：
+    1. allow 属性必须包含完整列表，包括 web-share
+    2. referrerpolicy="strict-origin-when-cross-origin" 必须存在
+    缺少任一项都会导致 Error 153
+  -->
+  <iframe
+    id="yt-iframe"
+    src="about:blank"
+    title="YouTube video player"
+    frameborder="0"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen>
+  </iframe>
+</div>
+
+<div id="overlay">
+  <div class="play-btn">
+    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+  </div>
+  <span class="hint">点击播放</span>
+</div>
+
+<script>
+  const VIDEO_ID = 'xLYuvLspFgQ';
+  const overlay  = document.getElementById('overlay');
+  const iframe   = document.getElementById('yt-iframe');
+
+  overlay.addEventListener('click', function () {
+    iframe.src =
+      'https://www.youtube.com/embed/' + VIDEO_ID +
+      '?autoplay=1&mute=0&rel=0&modestbranding=1&enablejsapi=1';
+    overlay.classList.add('hidden');
+    const el = document.documentElement;
+    try {
+      if      (el.requestFullscreen)       el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else if (el.mozRequestFullScreen)    el.mozRequestFullScreen();
+    } catch(e) {}
+  });
+</script>
+
+</body>
+</html>
